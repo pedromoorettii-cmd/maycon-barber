@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <meta name="description" content="Maycon Barber: cortes e barba na Rua Santa Isabel, 38, Carapicuíba. Mais de uma década de experiência. Agende seu horário.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Maycon Barber — Seu estilo, cuidado nos detalhes">
+  <meta property="og:description" content="Cortes e barba na Rua Santa Isabel, 38, Carapicuíba. Agende seu horário com a Maycon Barber.">
+  <title>Maycon Barber | Barbearia em Carapicuíba</title>
+  <link rel="icon" href="assets/favicon-maycon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #11110f;
+      --ink-soft: #181815;
+      --panel: #1e1d19;
+      --line: rgba(244, 238, 222, .13);
+      --paper: #f1ecdf;
+      --muted: #aaa69b;
+      --copper: #c49b67;
+      --copper-light: #dfbd89;
+      --green: #25d366;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", "Segoe UI", sans-serif;
+      --wrap: 1200px;
+      --nav-height: 82px;
+      --ease: cubic-bezier(.2, .75, .25, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+    body.menu-open { overflow: hidden; }
+    img { display: block; width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--copper-light); outline-offset: 4px;
+    }
+    ::selection { background: var(--copper); color: var(--ink); }
+    .container { width: min(calc(100% - 48px), var(--wrap)); margin-inline: auto; }
+    .skip-link { position: fixed; z-index: 200; top: 10px; left: 10px; padding: 12px 18px; background: var(--paper); color: var(--ink); transform: translateY(-160%); }
+    .skip-link:focus { transform: none; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 11px; color: var(--copper-light); font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { width: 27px; height: 1px; background: currentColor; content: ""; }
+    .section { padding: 112px 0; }
+    .section-heading { max-width: 700px; margin-bottom: 48px; }
+    .section-heading.center { margin-inline: auto; text-align: center; }
+    .section-heading.center .eyebrow { justify-content: center; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { text-wrap: balance; }
+    .section-title { margin: 14px 0 14px; font: 500 clamp(2.3rem, 5vw, 4.25rem)/1.08 var(--serif); letter-spacing: -.035em; }
+    .section-title em { color: var(--copper-light); font-weight: 500; }
+    .section-copy { max-width: 560px; margin-bottom: 0; color: var(--muted); }
+    .center .section-copy { margin-inline: auto; }
+    .button { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 12px; padding: 0 22px; border: 1px solid transparent; border-radius: 2px; cursor: pointer; font-size: .77rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease); }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--copper); color: var(--ink); }
+    .button-primary:hover { background: var(--copper-light); }
+    .button-outline { border-color: rgba(241,236,223,.38); background: transparent; color: var(--paper); }
+    .button-outline:hover { border-color: var(--copper-light); color: var(--copper-light); }
+    .button svg { width: 17px; height: 17px; flex: 0 0 auto; }
+
+    /* Navegação */
+    .site-header { position: absolute; z-index: 50; inset: 0 0 auto; border-bottom: 1px solid rgba(255,255,255,.1); background: rgba(17,17,15,.72); }
+    .nav-wrap { display: flex; min-height: var(--nav-height); align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+    .brand-emblem { display: block; width: 58px; height: 58px; flex: 0 0 auto; object-fit: cover; border: 1px solid rgba(196,155,103,.58); background: var(--ink); filter: grayscale(1) contrast(1.12) brightness(1.2); }
+    .brand-wordmark { display: grid; gap: 3px; color: var(--paper); line-height: 1; }
+    .brand-wordmark strong { font: 600 1.15rem/1 var(--serif); letter-spacing: .12em; }
+    .brand-wordmark small { color: var(--copper-light); font-size: .52rem; font-weight: 700; letter-spacing: .22em; }
+    .brand-name { display: grid; color: var(--paper); font-size: .8rem; font-weight: 700; letter-spacing: .18em; line-height: 1.25; text-transform: uppercase; }
+    .brand-name small { margin-top: 4px; color: var(--muted); font-size: .54rem; font-weight: 500; letter-spacing: .27em; }
+    .nav-links { display: flex; align-items: center; gap: clamp(18px, 3vw, 38px); }
+    .nav-links a:not(.button) { color: #d3cfc4; font-size: .76rem; transition: color .2s; }
+    .nav-links a:not(.button):hover { color: var(--copper-light); }
+    .nav-links .button { min-height: 43px; padding-inline: 17px; font-size: .67rem; }
+    .menu-toggle { display: none; width: 46px; height: 46px; align-items: center; justify-content: center; border: 1px solid var(--line); background: transparent; color: var(--paper); cursor: pointer; }
+    .menu-toggle svg { width: 21px; height: 21px; }
+
+    /* Abertura */
+    .hero { position: relative; display: flex; min-height: min(850px, 100svh); align-items: center; overflow: hidden; isolation: isolate; }
+    .hero::before { position: absolute; z-index: -2; inset: 0; background: url("https://images.unsplash.com/photo-1442595449221-4697415c7fe0?auto=format&fit=crop&w=2200&q=88") center/cover no-repeat; filter: grayscale(1) contrast(1.12) brightness(.72); content: ""; }
+    .hero::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(17,17,15,.98) 0%, rgba(17,17,15,.92) 37%, rgba(17,17,15,.58) 72%, rgba(17,17,15,.46) 100%), linear-gradient(0deg, rgba(17,17,15,.78), transparent 42%); content: ""; }
+    .hero-content { padding-top: calc(var(--nav-height) + 76px); padding-bottom: 84px; }
+    .hero .eyebrow { margin-bottom: 23px; }
+    .hero h1 { max-width: 780px; margin: 0 0 20px; font: 500 clamp(3.4rem, 8vw, 7.35rem)/.97 var(--serif); letter-spacing: -.055em; }
+    .hero h1 span { color: var(--copper-light); font-style: italic; }
+    .hero-copy { max-width: 490px; margin-bottom: 0; color: #cbc6b9; font-size: clamp(1rem, 1.5vw, 1.12rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 34px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 56px; color: #d3cfc4; font-size: .76rem; letter-spacing: .06em; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 9px; }
+    .hero-meta svg { width: 16px; height: 16px; color: var(--copper-light); }
+    .hero-note { position: absolute; right: max(24px, calc((100vw - var(--wrap)) / 2)); bottom: 42px; color: rgba(241,236,223,.7); font-size: .66rem; letter-spacing: .22em; text-transform: uppercase; writing-mode: vertical-rl; }
+    .hero-seal { position: absolute; right: max(145px, calc((100vw - var(--wrap)) / 2 + 125px)); bottom: 112px; display: grid; width: 128px; aspect-ratio: 1; place-items: center; padding: 9px; border: 1px solid rgba(223,189,137,.52); background: rgba(17,17,15,.78); box-shadow: 0 0 0 8px rgba(17,17,15,.2), inset 0 0 0 1px rgba(255,255,255,.08); transform: rotate(-6deg); }
+    .hero-seal img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(1.2); }
+    .hero-seal span { position: absolute; right: -25px; bottom: 8px; color: var(--copper-light); font-size: .55rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; transform: rotate(6deg); }
+    .scroll-cue { display: inline-flex; align-items: center; gap: 12px; margin-top: 44px; color: var(--muted); font-size: .65rem; letter-spacing: .16em; text-transform: uppercase; }
+    .scroll-cue::before { width: 1px; height: 38px; background: var(--copper); content: ""; }
+
+    /* Faixa de confiança */
+    .proof-band { border-block: 1px solid var(--line); background: var(--ink-soft); }
+    .proof-grid { display: grid; grid-template-columns: 1.2fr repeat(3,1fr); align-items: center; }
+    .proof-intro, .proof-item { min-height: 112px; display: flex; align-items: center; }
+    .proof-intro { padding-right: 24px; color: var(--muted); font: 500 1.08rem/1.35 var(--serif); }
+    .proof-item { gap: 13px; padding-inline: 25px; border-left: 1px solid var(--line); }
+    .proof-item svg { width: 23px; height: 23px; flex: 0 0 auto; color: var(--copper-light); }
+    .proof-item span { color: #d4d0c5; font-size: .77rem; line-height: 1.45; }
+
+    /* Serviços */
+    .services-section { background: var(--paper); color: var(--ink); }
+    .services-section .eyebrow, .services-section .section-title em { color: #8d6636; }
+    .services-section .section-copy { color: #6e6b63; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .service-card { position: relative; display: flex; min-height: 310px; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 27px; border: 1px solid rgba(17,17,15,.14); background: rgba(255,255,255,.22); transition: background .25s, transform .25s; }
+    .service-card:hover { transform: translateY(-4px); background: rgba(255,255,255,.55); }
+    .service-top { display: flex; align-items: center; justify-content: space-between; }
+    .service-number { color: #8d6636; font: 500 1.08rem var(--serif); }
+    .service-icon { display: grid; width: 46px; height: 46px; place-items: center; border: 1px solid rgba(17,17,15,.18); color: #8d6636; }
+    .service-icon svg { width: 21px; height: 21px; }
+    .service-card h3 { margin: 30px 0 9px; font: 500 1.55rem/1.15 var(--serif); }
+    .service-card p { max-width: 300px; margin-bottom: 24px; color: #6e6b63; font-size: .89rem; }
+    .text-link { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; color: #79592f; font-size: .69rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .text-link svg { width: 15px; height: 15px; transition: transform .2s; }
+    .text-link:hover svg { transform: translateX(4px); }
+    .service-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .service-hint { color: #77736a; font-size: .7rem; }
+
+    /* Apresentação */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(45px, 8vw, 108px); align-items: center; }
+    .about-visual { position: relative; min-height: 560px; }
+    .about-photo { position: absolute; inset: 0 12% 8% 0; overflow: hidden; background: var(--panel); }
+    .about-photo img { height: 100%; object-fit: cover; }
+    .about-photo::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,17,15,.25), transparent 50%); content: ""; }
+    .about-stamp { position: absolute; right: 0; bottom: 0; display: grid; width: min(220px, 48%); aspect-ratio: 1; place-content: center; border: 8px solid var(--ink); background: var(--copper); color: var(--ink); text-align: center; }
+    .about-stamp strong { font: 600 clamp(2rem, 4vw, 3.3rem)/1 var(--serif); }
+    .about-stamp span { margin-top: 9px; font-size: .63rem; font-weight: 700; letter-spacing: .14em; line-height: 1.5; text-transform: uppercase; }
+    .about-copy .section-title { max-width: 550px; }
+    .about-copy > p:not(.section-copy) { color: var(--muted); }
+    .about-values { display: grid; gap: 17px; margin: 29px 0 32px; padding: 0; list-style: none; }
+    .about-values li { display: flex; align-items: flex-start; gap: 13px; color: #d5d0c4; font-size: .9rem; }
+    .about-values svg { width: 19px; height: 19px; flex: 0 0 auto; margin-top: 3px; color: var(--copper-light); }
+
+    /* Espaço preparado para os perfis da equipe */
+    .team-section { background: #11110f; }
+    .team-panel { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: clamp(25px,6vw,75px); align-items: center; padding: clamp(25px,5vw,56px); border: 1px solid var(--line); background: linear-gradient(115deg,rgba(196,155,103,.07),rgba(255,255,255,.015) 52%,rgba(17,27,45,.45)); }
+    .team-badge { display: grid; width: 160px; aspect-ratio: 1; place-items: center; margin-inline: auto; padding: 10px; border: 1px solid rgba(196,155,103,.42); border-radius: 0; background: #11110f; box-shadow: inset 0 0 0 8px rgba(196,155,103,.035); }
+    .team-badge img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(1.2); }
+    .team-copy h3 { margin: 12px 0; font: 500 clamp(1.65rem,3vw,2.35rem)/1.15 var(--serif); }
+    .team-copy > p { max-width: 690px; margin: 0; color: var(--muted); font-size: .91rem; }
+    .team-checklist { display: flex; flex-wrap: wrap; gap: 9px; margin: 21px 0 0; padding: 0; list-style: none; }
+    .team-checklist li { padding: 8px 11px; border: 1px solid var(--line); color: #d4d0c5; font-size: .67rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .team-note { margin-top: 17px !important; color: var(--copper-light) !important; font-size: .75rem !important; }
+
+    /* Galeria */
+    .gallery-section { padding-top: 94px; background: var(--ink-soft); }
+    .gallery-filters { display: flex; flex-wrap: wrap; gap: 9px; margin: -19px 0 24px; }
+    .gallery-filter { padding: 9px 13px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; transition: color .2s, border-color .2s, background .2s; }
+    .gallery-filter:hover, .gallery-filter[aria-pressed="true"] { border-color: var(--copper-light); background: rgba(196,155,103,.12); color: var(--copper-light); }
+    .gallery-item.is-hidden { display: none; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 380px; gap: 14px; }
+    .gallery-item { position: relative; min-width: 0; overflow: hidden; padding: 0; border: 0; background: var(--panel); cursor: zoom-in; text-align: left; }
+    .gallery-item:first-child { grid-row: auto; }
+    .gallery-item img { height: 100%; object-fit: cover; transition: transform .55s var(--ease), filter .35s; }
+    .gallery-item::after { position: absolute; inset: 45% 0 0; background: linear-gradient(0deg, rgba(17,17,15,.82), transparent); content: ""; }
+    .gallery-item:hover img { transform: scale(1.045); filter: saturate(1.08); }
+    .gallery-label { position: absolute; z-index: 1; right: 17px; bottom: 15px; left: 17px; color: #f1ecdf; font: 500 1.02rem var(--serif); }
+    .gallery-caption { display: flex; justify-content: space-between; gap: 20px; margin-top: 17px; color: var(--muted); font-size: .73rem; }
+    .gallery-caption span:last-child { color: var(--copper-light); }
+    .lightbox { position: fixed; z-index: 100; inset: 0; display: none; place-items: center; padding: 30px; background: rgba(0,0,0,.92); }
+    .lightbox.open { display: grid; }
+    .lightbox img { width: auto; max-width: min(100%, 1120px); max-height: 82vh; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 22px; right: 22px; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: white; cursor: pointer; font-size: 1.5rem; }
+    .lightbox-caption { position: absolute; right: 20px; bottom: 18px; left: 20px; color: #ddd; text-align: center; font-size: .86rem; }
+
+    /* Experiência */
+    .experience-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 80px; align-items: start; }
+    .experience-aside { position: sticky; top: 35px; }
+    .experience-aside .section-title { font-size: clamp(2.2rem, 4.2vw, 3.75rem); }
+    .experience-list { border-top: 1px solid var(--line); }
+    .experience-row { display: grid; grid-template-columns: 55px 1fr; gap: 20px; padding: 25px 0; border-bottom: 1px solid var(--line); }
+    .experience-row > span { color: var(--copper-light); font: 500 1.15rem var(--serif); }
+    .experience-row h3 { margin: 0 0 6px; font: 500 1.28rem var(--serif); }
+    .experience-row p { max-width: 490px; margin: 0; color: var(--muted); font-size: .87rem; }
+
+    /* Mapa Leaflet */
+    .location-section { background: var(--ink-soft); }
+    .location-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(38px, 7vw, 86px); align-items: center; }
+    .location-copy p { max-width: 440px; color: var(--muted); }
+    .location-note { margin: 20px 0 27px; padding-left: 15px; border-left: 2px solid var(--copper); color: #d1cabc; font-size: .82rem; }
+    .location-map-frame { padding: 9px; border: 1px solid var(--line); background: #11110f; }
+    #maycon-map { width: 100%; height: 410px; background: #d8d0c0; }
+    #maycon-map iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .leaflet-container { font-family: var(--sans); }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #181815; color: var(--paper); }
+    .leaflet-popup-content-wrapper { border: 1px solid rgba(196,155,103,.65); border-radius: 3px; }
+    .leaflet-popup-content { margin: 12px 15px; font-size: .83rem; }
+    .leaflet-tooltip.location-tooltip { border: 1px solid rgba(196,155,103,.5); border-radius: 2px; background: #181815; color: var(--paper); box-shadow: 0 2px 8px rgba(0,0,0,.25); font-size: .72rem; }
+    .map-caption { display: flex; justify-content: space-between; gap: 15px; margin: 11px 2px 1px; color: var(--muted); font-size: .68rem; }
+    .map-caption a { color: var(--copper-light); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Agendamento */
+    .booking-section { position: relative; overflow: hidden; background: var(--paper); color: var(--ink); }
+    .booking-section::before { position: absolute; top: -170px; right: -130px; width: 480px; height: 480px; border: 1px solid rgba(141,102,54,.15); border-radius: 50%; box-shadow: 0 0 0 38px rgba(141,102,54,.035), 0 0 0 76px rgba(141,102,54,.025); content: ""; }
+    .booking-grid { position: relative; display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(45px, 8vw, 110px); align-items: start; }
+    .booking-section .eyebrow, .booking-section .section-title em { color: #8d6636; }
+    .booking-section .section-copy { color: #6e6b63; }
+    .booking-points { display: grid; gap: 17px; margin-top: 32px; }
+    .booking-point { display: flex; align-items: center; gap: 13px; color: #514f48; font-size: .87rem; }
+    .booking-point svg { width: 19px; height: 19px; color: #8d6636; }
+    .booking-form { padding: clamp(24px, 4vw, 42px); border: 1px solid rgba(17,17,15,.15); background: rgba(255,255,255,.42); }
+    .form-title { margin: 0 0 8px; font: 500 1.6rem var(--serif); }
+    .form-intro { margin-bottom: 25px; color: #6e6b63; font-size: .85rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: grid; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #57544d; font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
+    .field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid rgba(17,17,15,.2); border-radius: 0; background: #f8f5ec; color: var(--ink); }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .field select { cursor: pointer; }
+    .form-submit { width: 100%; margin-top: 19px; border: 0; }
+    .privacy-note { margin: 13px 0 0; color: #77736a; font-size: .71rem; text-align: center; }
+    .form-feedback { display: none; margin: 13px 0 0; color: #72522a; font-size: .78rem; }
+    .form-feedback.show { display: block; }
+
+    /* Dúvidas */
+    .faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; }
+    .faq-list { border-top: 1px solid var(--line); }
+    .faq-list details { border-bottom: 1px solid var(--line); }
+    .faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 21px 0; cursor: pointer; font-size: .94rem; font-weight: 600; list-style: none; }
+    .faq-list summary::-webkit-details-marker { display: none; }
+    .faq-list summary::after { color: var(--copper-light); content: "+"; font: 400 1.5rem var(--serif); }
+    .faq-list details[open] summary::after { content: "−"; }
+    .faq-list details p { max-width: 590px; margin: -4px 35px 21px 0; color: var(--muted); font-size: .86rem; }
+
+    /* Rodapé e acessibilidade de movimento */
+    .site-footer { padding: 53px 0 25px; border-top: 1px solid var(--line); background: #0d0d0b; }
+    .footer-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 38px; padding-bottom: 35px; }
+    .footer-brand p { max-width: 330px; margin: 17px 0 0; color: var(--muted); font-size: .83rem; }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 24px; color: #cbc6b9; font-size: .78rem; }
+    .footer-nav a:hover { color: var(--copper-light); }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 16px; padding-top: 19px; border-top: 1px solid var(--line); color: #858177; font-size: .7rem; }
+    .whatsapp-float { position: fixed; z-index: 40; right: 23px; bottom: 22px; display: grid; width: 56px; height: 56px; place-items: center; border: 1px solid rgba(255,255,255,.23); border-radius: 50%; background: var(--green); color: white; box-shadow: 0 8px 26px rgba(0,0,0,.3); transition: transform .2s; }
+    .whatsapp-float:hover { transform: translateY(-3px) scale(1.03); }
+    .whatsapp-float svg { width: 25px; height: 25px; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.is-visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+    @media (max-width: 900px) {
+      :root { --nav-height: 72px; }
+      .nav-links { gap: 17px; }
+      .nav-links a:not(.button) { font-size: .71rem; }
+      .nav-links .button { padding-inline: 12px; }
+      .proof-grid { grid-template-columns: 1fr 1fr; }
+      .proof-intro, .proof-item { min-height: 88px; }
+      .proof-item:nth-child(2) { border-left: 1px solid var(--line); }
+      .proof-item:nth-child(3) { border-left: 0; }
+      .service-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-grid { gap: 45px; }
+      .about-visual { min-height: 485px; }
+      .experience-grid, .faq-grid { gap: 45px; }
+    }
+    @media (max-width: 680px) {
+      .container { width: min(calc(100% - 38px), var(--wrap)); }
+      .section { padding: 78px 0; }
+      .section-heading { margin-bottom: 35px; }
+      .site-header { position: absolute; }
+      .nav-wrap { min-height: 70px; }
+      .brand-emblem { width: 48px; height: 48px; }
+      .brand-wordmark strong { font-size: 1rem; }
+      .brand-wordmark small { font-size: .45rem; }
+      .menu-toggle { display: flex; }
+      .nav-links { position: fixed; inset: 70px 0 0; display: flex; align-items: stretch; flex-direction: column; gap: 0; padding: 18px 22px 32px; background: rgba(17,17,15,.98); opacity: 0; pointer-events: none; transform: translateY(-8px); transition: opacity .2s, transform .2s; }
+      .nav-links.open { opacity: 1; pointer-events: auto; transform: none; }
+      .nav-links a:not(.button) { padding: 17px 2px; border-bottom: 1px solid var(--line); color: var(--paper); font-size: 1rem; }
+      .nav-links .button { margin-top: 22px; }
+      .hero { min-height: 770px; min-height: 92svh; }
+      .hero::before { background-position: 58% center; }
+      .hero::after { background: linear-gradient(90deg, rgba(17,17,15,.95), rgba(17,17,15,.64)), linear-gradient(0deg, rgba(17,17,15,.85), transparent 65%); }
+      .hero-content { padding-top: 145px; padding-bottom: 90px; }
+      .hero h1 { font-size: clamp(3.45rem, 15vw, 5.25rem); }
+      .hero-meta { gap: 13px 20px; margin-top: 40px; }
+      .hero-note { display: none; }
+      .hero-seal { display: none; }
+      .scroll-cue { margin-top: 30px; }
+      .proof-grid { grid-template-columns: 1fr 1fr; }
+      .proof-intro { grid-column: 1 / -1; min-height: 74px; padding-right: 0; border-bottom: 1px solid var(--line); }
+      .proof-item { min-height: 76px; padding-inline: 13px; }
+      .proof-item:first-of-type { padding-left: 0; }
+      .proof-item:last-of-type { padding-right: 0; }
+      .proof-item span { font-size: .72rem; }
+      .proof-item svg { width: 19px; height: 19px; }
+      .service-grid { grid-template-columns: 1fr; gap: 12px; }
+      .service-card { min-height: 255px; padding: 23px; }
+      .service-card h3 { margin-top: 22px; }
+      .about-grid, .booking-grid, .faq-grid, .experience-grid, .location-grid { grid-template-columns: 1fr; gap: 38px; }
+      .team-panel { grid-template-columns: 1fr; gap: 24px; text-align: center; }
+      .team-checklist { justify-content: center; }
+      .about-visual { min-height: min(112vw, 500px); order: 2; }
+      .about-copy { order: 1; }
+      .about-photo { right: 10%; bottom: 7%; }
+      .about-stamp { width: 42%; border-width: 6px; }
+      .experience-aside { position: static; }
+      #maycon-map { height: 320px; }
+      .map-caption { flex-direction: column; gap: 5px; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 240px 180px; gap: 10px; }
+      .gallery-item:first-child { grid-column: 1 / -1; grid-row: auto; }
+      .gallery-label { right: 12px; bottom: 11px; left: 12px; font-size: .9rem; }
+      .gallery-caption { flex-direction: column; gap: 4px; }
+      .booking-form { padding: 22px 18px; }
+      .form-grid { grid-template-columns: 1fr; gap: 13px; }
+      .field.full { grid-column: auto; }
+      .footer-main, .footer-bottom { flex-direction: column; }
+      .footer-main { gap: 27px; }
+      .footer-nav { gap: 15px 22px; }
+      .footer-bottom { gap: 5px; }
+      .whatsapp-float { right: 15px; bottom: 15px; width: 52px; height: 52px; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Barbershop",
+    "name": "Maycon Barber",
+    "description": "Cortes e barba na Rua Santa Isabel, 38, Carapicuíba.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Rua Santa Isabel, 38",
+      "addressLocality": "Carapicuíba",
+      "addressRegion": "SP",
+      "postalCode": "06360-160",
+      "addressCountry": "BR"
+    },
+    "image": "assets/corte-highfade-barba.jpg",
+    "availableService": [
+      { "@type": "Service", "name": "Corte de cabelo" },
+      { "@type": "Service", "name": "Barba" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#inicio" aria-label="Maycon Barber, início">
+        <img class="brand-emblem" src="assets/logo-original.png" alt="MB Barbearia">
+        <span class="brand-wordmark"><strong>Maycon</strong><small>Barber · Carapicuíba</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav-links" id="menu-principal" aria-label="Navegação principal">
+        <a href="#servicos">Serviços</a>
+        <a href="#sobre">A barbearia</a>
+        <a href="#equipe">Equipe</a>
+        <a href="#localizacao">Localização</a>
+        <a href="#galeria">Galeria</a>
+        <a href="#duvidas">Dúvidas</a>
+        <a class="button button-primary" href="#agendamento">Agendar horário</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="container hero-content">
+        <span class="eyebrow">Rua Santa Isabel, 38 · Carapicuíba, SP</span>
+        <h1 id="hero-title">Seu estilo.<br>Começa no<br><span>detalhe.</span></h1>
+        <p class="hero-copy">Cortes e barba feitos com técnica, conversa e atenção ao acabamento. Um cuidado pensado para você.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#agendamento">
+            Agendar meu horário
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a class="button button-outline" href="#servicos">Conhecer serviços</a>
+        </div>
+        <div class="hero-meta" aria-label="Informações da barbearia">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Rua Santa Isabel, 38</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Mais de 10 anos de experiência</span>
+        </div>
+        <a class="scroll-cue" href="#servicos">Explore a barbearia</a>
+      </div>
+      <span class="hero-note" aria-hidden="true">Maycon Barber · Desde sempre, com cuidado</span>
+      <div class="hero-seal" aria-hidden="true"><img src="assets/logo-original.png" alt=""><span>MB · Barbearia</span></div>
+    </section>
+
+    <div class="proof-band" aria-label="Diferenciais">
+      <div class="container proof-grid">
+        <div class="proof-intro">Cuidado pessoal que faz parte da sua rotina.</div>
+        <div class="proof-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
+          <span>Mais de uma década de experiência</span>
+        </div>
+        <div class="proof-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 20h16M7 16l10-10 3 3-10 10H7v-3Z"/><path d="m14 9 3 3"/></svg>
+          <span>Cabelo e barba, com atenção aos detalhes</span>
+        </div>
+        <div class="proof-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s8-4.5 8-11V5l-8-3-8 3v5c0 6.5 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Atendimento com atenção aos detalhes</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section services-section" id="servicos" aria-labelledby="services-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">O que você procura</span>
+          <h2 class="section-title" id="services-title">Seu cuidado, <em>do seu jeito.</em></h2>
+          <p class="section-copy">Escolha o serviço e conte o que você tem em mente. A gente conversa sobre detalhes e valores antes de confirmar.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card reveal">
+            <div class="service-top"><span class="service-number">01</span><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 4v7a3 3 0 0 0 6 0V4M9 4v16M18 4v16M18 4c-2 2-3 4-3 7h3"/></svg></span></div>
+            <div><h3>Corte de cabelo</h3><p>Um corte alinhado ao seu estilo, com acabamento cuidadoso e atenção ao caimento.</p></div>
+            <div class="service-bottom"><a class="text-link service-cta" href="#agendamento" data-service="Corte de cabelo">Quero agendar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><span class="service-hint">Consulte valores</span></div>
+          </article>
+          <article class="service-card reveal reveal-delay-1">
+            <div class="service-top"><span class="service-number">02</span><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 7c2-2 4-3 7-3s5 1 7 3M6 8c0 7 2 12 6 12s6-5 6-12M9 12h.01M15 12h.01"/></svg></span></div>
+            <div><h3>Barba</h3><p>Desenho, alinhamento e acabamento para valorizar o seu rosto e o seu visual.</p></div>
+            <div class="service-bottom"><a class="text-link service-cta" href="#agendamento" data-service="Barba">Quero agendar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><span class="service-hint">Consulte valores</span></div>
+          </article>
+          <article class="service-card reveal">
+            <div class="service-top"><span class="service-number">03</span><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></span></div>
+            <div><h3>Cuidado completo</h3><p>Quer combinar corte e barba? Fale o que você precisa e consulte as opções.</p></div>
+            <div class="service-bottom"><a class="text-link service-cta" href="#agendamento" data-service="Corte e barba">Montar meu atendimento <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><span class="service-hint">Consulte opções</span></div>
+          </article>
+          <article class="service-card reveal reveal-delay-2">
+            <div class="service-top"><span class="service-number">04</span><span class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h3"/></svg></span></div>
+            <div><h3>Seu próximo horário</h3><p>Escolha uma data de preferência e envie seu pedido para combinar a disponibilidade.</p></div>
+            <div class="service-bottom"><a class="text-link" href="#agendamento">Ver agendamento <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><span class="service-hint">Confirmação pelo WhatsApp</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sobre" aria-labelledby="about-title">
+      <div class="container about-grid">
+        <div class="about-visual reveal">
+          <div class="about-photo"><img src="assets/corte-highfade-cacheado.jpg" alt="High fade cacheado com acabamento feito na Maycon Barber" loading="lazy"></div>
+          <div class="about-stamp"><strong>10+</strong><span>anos de<br>experiência</span></div>
+        </div>
+        <div class="about-copy reveal reveal-delay-1">
+          <span class="eyebrow">A barbearia</span>
+          <h2 class="section-title" id="about-title">Técnica, conversa<br>e <em>bom cuidado.</em></h2>
+          <p class="section-copy">Há mais de uma década atendendo em Carapicuíba, Maycon Barber oferece cortes e barba na Rua Santa Isabel, 38.</p>
+          <ul class="about-values">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Um atendimento atento ao estilo e ao que você pede.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Serviços de corte e barba em um só lugar.</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Valores e disponibilidade combinados diretamente antes do atendimento.</span></li>
+          </ul>
+          <a class="button button-outline" href="#agendamento">Vamos conversar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section team-section" id="equipe" aria-labelledby="team-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Quem faz a Maycon Barber</span>
+          <h2 class="section-title" id="team-title">A equipe por trás <em>de cada corte.</em></h2>
+          <p class="section-copy">Este espaço já está preparado para apresentar os profissionais e o trabalho de cada um.</p>
+        </div>
+        <div class="team-panel reveal">
+          <div class="team-badge"><img src="assets/logo-original.png" alt="MB Barbearia"></div>
+          <div class="team-copy">
+            <span class="eyebrow">Perfis em breve</span>
+            <h3>Conheça quem cuida de você.</h3>
+            <p>Vamos incluir aqui as fotos, os nomes, as especialidades e a formação de cada profissional, com cursos e diplomas confirmados.</p>
+            <ul class="team-checklist" aria-label="Conteúdo planejado para os perfis">
+              <li>Fotos</li><li>Nomes</li><li>Especialidades</li><li>Cursos e diplomas</li>
+            </ul>
+            <p class="team-note">A seção está pronta para receber essas informações.</p>
+          </div>
+        </div>
+        <template id="team-profile-template">
+          <article class="team-profile-card">
+            <img class="team-profile-photo" src="" alt="">
+            <h3 data-profile-name></h3>
+            <p data-profile-specialties></p>
+            <h4>Formação e certificados</h4>
+            <ul data-profile-training></ul>
+          </article>
+        </template>
+      </div>
+    </section>
+
+    <section class="section gallery-section" id="galeria" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">Cortes da casa</span>
+          <h2 class="section-title" id="gallery-title">Trabalho feito <em>na barbearia.</em></h2>
+          <p class="section-copy">Alguns cortes feitos pela equipe da Maycon Barber. Cada visual tem seu próprio estilo e acabamento.</p>
+        </div>
+        <div class="gallery-filters" role="group" aria-label="Filtrar cortes">
+          <button class="gallery-filter" type="button" aria-pressed="true" data-filter="todos">Todos</button>
+          <button class="gallery-filter" type="button" aria-pressed="false" data-filter="degrade">Degradê</button>
+          <button class="gallery-filter" type="button" aria-pressed="false" data-filter="barba">Barba</button>
+          <button class="gallery-filter" type="button" aria-pressed="false" data-filter="cacheado">Cacheado</button>
+        </div>
+        <div class="gallery-grid">
+          <button class="gallery-item reveal" type="button" data-category="degrade" data-image="assets/corte-moicano.jpg" data-caption="Moicano com degradê" aria-label="Ampliar imagem: moicano com degradê feito na Maycon Barber">
+            <img src="assets/corte-moicano.jpg" alt="Corte moicano com degradê feito na Maycon Barber" loading="lazy"><span class="gallery-label">Moicano com degradê</span>
+          </button>
+          <button class="gallery-item reveal reveal-delay-1" type="button" data-category="barba" data-image="assets/corte-highfade-barba.jpg" data-caption="High fade com barba" aria-label="Ampliar imagem: high fade com barba feito na Maycon Barber">
+            <img src="assets/corte-highfade-barba.jpg" alt="High fade com barba feito na Maycon Barber" loading="lazy"><span class="gallery-label">High fade com barba</span>
+          </button>
+          <button class="gallery-item reveal reveal-delay-2" type="button" data-category="cacheado degrade" data-image="assets/corte-highfade-cacheado.jpg" data-caption="High fade cacheado" aria-label="Ampliar imagem: high fade cacheado feito na Maycon Barber">
+            <img src="assets/corte-highfade-cacheado.jpg" alt="High fade cacheado feito na Maycon Barber" loading="lazy"><span class="gallery-label">High fade cacheado</span>
+          </button>
+        </div>
+        <div class="gallery-caption"><span>Cortes realizados pela equipe da Maycon Barber.</span><span>Toque em uma imagem para ampliar</span></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="experience-title">
+      <div class="container experience-grid">
+        <div class="experience-aside reveal">
+          <span class="eyebrow">O nosso jeito</span>
+          <h2 class="section-title" id="experience-title">Uma boa experiência começa <em>na conversa.</em></h2>
+          <p class="section-copy">A gente entende o que você quer, combina o serviço e cuida do acabamento com calma.</p>
+        </div>
+        <div class="experience-list">
+          <article class="experience-row reveal"><span>01</span><div><h3>Você conta o que procura</h3><p>Fale do seu estilo, do serviço e de qualquer referência que queira mostrar.</p></div></article>
+          <article class="experience-row reveal reveal-delay-1"><span>02</span><div><h3>A gente combina os detalhes</h3><p>Converse sobre disponibilidade, duração e valores antes de confirmar o horário.</p></div></article>
+          <article class="experience-row reveal reveal-delay-2"><span>03</span><div><h3>Seu atendimento, com atenção</h3><p>Um momento de cuidado pessoal feito com técnica e atenção ao acabamento.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section location-section" id="localizacao" aria-labelledby="location-title">
+      <div class="container location-grid">
+        <div class="location-copy reveal">
+          <span class="eyebrow">Como chegar</span>
+          <h2 class="section-title" id="location-title">Estamos na <em>Rua Santa Isabel.</em></h2>
+          <p>Maycon Barber<br>Rua Santa Isabel, 38<br>Carapicuíba — SP · CEP 06360-160</p>
+          <p class="location-note">O marcador aponta para o trecho da rua. Use “Abrir rota” para navegar até o endereço informado.</p>
+          <a class="button button-outline" href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua+Santa+Isabel%2C+38%2C+Carapicu%C3%ADba%2C+SP%2C+06360-160" target="_blank" rel="noopener noreferrer">Abrir rota até a barbearia</a>
+        </div>
+        <div class="reveal reveal-delay-1">
+          <div class="location-map-frame">
+            <div id="maycon-map" role="application" aria-label="Mapa interativo próximo à Rua Santa Isabel, 38, Carapicuíba"></div>
+            <div class="map-caption">
+              <span>Rua Santa Isabel, 38 · Carapicuíba, SP</span>
+              <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua+Santa+Isabel%2C+38%2C+Carapicu%C3%ADba%2C+SP%2C+06360-160" target="_blank" rel="noopener noreferrer">Abrir rota</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section booking-section" id="agendamento" aria-labelledby="booking-title">
+      <div class="container booking-grid">
+        <div class="reveal">
+          <span class="eyebrow">Fale conosco</span>
+          <h2 class="section-title" id="booking-title">Seu próximo cuidado <em>começa aqui.</em></h2>
+          <p class="section-copy">Preencha o pedido. Vamos abrir o WhatsApp com a mensagem pronta para você enviar e combinar seu horário.</p>
+          <div class="booking-points">
+            <div class="booking-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Rua Santa Isabel, 38 · CEP 06360-160</span></div>
+            <div class="booking-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Disponibilidade confirmada pelo WhatsApp</span></div>
+            <div class="booking-point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M12 4l8 8-8 8"/></svg><span>Valores informados antes de confirmar</span></div>
+          </div>
+        </div>
+        <form class="booking-form reveal reveal-delay-1" id="booking-form">
+          <h3 class="form-title">Peça seu horário</h3>
+          <p class="form-intro">O envio abre uma conversa no WhatsApp. Seu horário só fica confirmado depois do nosso retorno.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="booking-name">Seu nome</label>
+              <input id="booking-name" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required>
+            </div>
+            <div class="field">
+              <label for="booking-service">Serviço</label>
+              <select id="booking-service" name="servico" required>
+                <option value="" selected disabled>Escolha um serviço</option>
+                <option>Corte de cabelo</option>
+                <option>Barba</option>
+                <option>Corte e barba</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="booking-date">Data de preferência</label>
+              <input id="booking-date" name="data" type="date">
+            </div>
+            <div class="field">
+              <label for="booking-time">Período preferido</label>
+              <select id="booking-time" name="periodo">
+                <option value="">Sem preferência</option>
+                <option>Manhã</option>
+                <option>Tarde</option>
+                <option>Noite</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="booking-message">Detalhes (opcional)</label>
+              <textarea id="booking-message" name="detalhes" placeholder="Conte um pouco do que você precisa"></textarea>
+            </div>
+          </div>
+          <button class="button button-primary form-submit" type="submit">
+            Continuar pelo WhatsApp
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+          <p class="privacy-note">Seus dados são usados apenas para preparar esta mensagem.</p>
+          <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="duvidas" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="reveal">
+          <span class="eyebrow">Antes de vir</span>
+          <h2 class="section-title" id="faq-title">Perguntas <em>frequentes.</em></h2>
+          <p class="section-copy">Não encontrou a resposta? Mande sua dúvida junto com o pedido de horário.</p>
+        </div>
+        <div class="faq-list reveal reveal-delay-1">
+          <details>
+            <summary>Quais serviços estão disponíveis?</summary>
+            <p>Corte de cabelo e barba. Você também pode perguntar sobre a combinação desses serviços pelo formulário de agendamento.</p>
+          </details>
+          <details>
+            <summary>Quanto custa cada serviço?</summary>
+            <p>Os valores são informados na conversa, de acordo com o serviço que você procura. Envie seu pedido para consultar.</p>
+          </details>
+          <details>
+            <summary>Como confirmo meu horário?</summary>
+            <p>Envie a mensagem pelo WhatsApp e aguarde o retorno para combinar a disponibilidade. O pedido enviado pelo site ainda não confirma o horário.</p>
+          </details>
+          <details>
+            <summary>Onde fica a Maycon Barber?</summary>
+            <p>Rua Santa Isabel, 38, Carapicuíba — SP, CEP 06360-160. Use o botão “Abrir rota” no mapa para traçar o caminho.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="#inicio" aria-label="Maycon Barber, voltar ao início">
+            <img class="brand-emblem" src="assets/logo-original.png" alt="MB Barbearia">
+            <span class="brand-wordmark"><strong>Maycon</strong><small>Barber · Carapicuíba</small></span>
+          </a>
+          <p>Cortes e barba na Rua Santa Isabel, 38, Carapicuíba — SP. Mais de uma década de experiência.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Links do rodapé">
+          <a href="#servicos">Serviços</a>
+          <a href="#sobre">A barbearia</a>
+          <a href="#equipe">Equipe</a>
+          <a href="#localizacao">Localização</a>
+          <a href="#galeria">Galeria</a>
+          <a href="#duvidas">Dúvidas</a>
+          <a href="#agendamento">Agendar</a>
+        </nav>
+      </div>
+      <div class="footer-bottom"><span>© <span id="current-year"></span> Maycon Barber. Todos os direitos reservados.</span><span>Rua Santa Isabel, 38 · Carapicuíba, SP</span></div>
+    </div>
+  </footer>
+
+  <a class="whatsapp-float" href="#agendamento" aria-label="Pedir horário pelo WhatsApp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.4 11.6a8.3 8.3 0 0 1-12.3 7.3L3 20l1.2-4.8a8.3 8.3 0 1 1 16.2-3.6Z"/><path d="M8.6 8.3c.2-.5.4-.5.7-.5h.4c.2 0 .3 0 .4.4l.7 1.7c.1.2.1.3 0 .5l-.5.6c-.1.1-.2.3-.1.5.2.4.7 1.2 1.5 1.9.9.8 1.7 1.1 2 .9l.7-.8c.2-.2.3-.2.5-.1l1.7.8c.2.1.3.2.3.4 0 .3-.2 1.1-.6 1.4-.4.4-1 .6-1.7.5-.5-.1-1.2-.2-2.7-.8-2.4-1-4-3.5-4.1-3.7-.1-.2-.8-1.1-.8-2.1 0-1 .5-1.5.7-1.7Z"/></svg>
+  </a>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+    <button class="lightbox-close" type="button" aria-label="Fechar imagem">×</button>
+    <img src="" alt="">
+    <p class="lightbox-caption"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const bookingSection = document.getElementById("agendamento");
+      const aboutSection = document.getElementById("sobre");
+      if (bookingSection && aboutSection) aboutSection.before(bookingSection);
+      const mapElement = document.getElementById("maycon-map");
+      if (mapElement && window.L) {
+        const endereco = [-23.5603365, -46.8388794];
+        const map = L.map(mapElement, { scrollWheelZoom: false }).setView(endereco, 17);
+        const tileUrl = mapElement.dataset.tileUrl || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+        const tiles = L.tileLayer(tileUrl, {
+          maxZoom: 19,
+          referrerPolicy: "strict-origin-when-cross-origin",
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>'
+        }).addTo(map);
+        L.circleMarker(endereco, {
+          radius: 9,
+          color: "#11110f",
+          weight: 3,
+          fillColor: "#c49b67",
+          fillOpacity: 1
+        }).addTo(map)
+          .bindPopup("<strong>Maycon Barber</strong><br>Rua Santa Isabel, 38")
+          .bindTooltip("Maycon Barber", { permanent: true, direction: "top", className: "location-tooltip" });
+        let fallbackShown = false;
+        tiles.on("tileerror", () => {
+          if (fallbackShown) return;
+          fallbackShown = true;
+          map.remove();
+          const fallbackMap = document.createElement("iframe");
+          fallbackMap.title = "Mapa do OpenStreetMap próximo à Rua Santa Isabel, 38";
+          fallbackMap.loading = "lazy";
+          fallbackMap.referrerPolicy = "strict-origin-when-cross-origin";
+          fallbackMap.src = "https://www.openstreetmap.org/export/embed.html?bbox=-46.8415%2C-23.5620%2C-46.8362%2C-23.5585&layer=mapnik&marker=-23.5603365%2C-46.8388794";
+          mapElement.replaceChildren(fallbackMap);
+        });
+        window.addEventListener("load", () => map.invalidateSize());
+      }
+      const menuButton = document.querySelector(".menu-toggle");
+      const menu = document.querySelector(".nav-links");
+      const closeMenu = () => {
+        menu.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Abrir menu");
+        document.body.classList.remove("menu-open");
+      };
+      menuButton.addEventListener("click", () => {
+        const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+        menuButton.setAttribute("aria-expanded", String(!isOpen));
+        menuButton.setAttribute("aria-label", isOpen ? "Abrir menu" : "Fechar menu");
+        menu.classList.toggle("open", !isOpen);
+        document.body.classList.toggle("menu-open", !isOpen);
+      });
+      menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          closeMenu();
+          closeLightbox();
+        }
+      });
+
+      const revealItems = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealItems.forEach((item) => revealObserver.observe(item));
+      } else {
+        revealItems.forEach((item) => item.classList.add("is-visible"));
+      }
+
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImage = lightbox.querySelector("img");
+      const lightboxCaption = lightbox.querySelector(".lightbox-caption");
+      const closeLightbox = () => {
+        lightbox.classList.remove("open");
+        lightboxImage.src = "";
+        document.body.classList.remove("menu-open");
+      };
+      document.querySelectorAll(".gallery-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          lightboxImage.src = item.dataset.image;
+          lightboxImage.alt = item.querySelector("img").alt;
+          lightboxCaption.textContent = item.dataset.caption;
+          lightbox.classList.add("open");
+          document.body.classList.add("menu-open");
+          lightbox.querySelector(".lightbox-close").focus();
+        });
+      });
+      const galleryItems = [...document.querySelectorAll(".gallery-item")];
+      document.querySelectorAll(".gallery-filter").forEach((filterButton) => {
+        filterButton.addEventListener("click", () => {
+          const selectedFilter = filterButton.dataset.filter;
+          document.querySelectorAll(".gallery-filter").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button === filterButton));
+          });
+          galleryItems.forEach((item) => {
+            const categories = item.dataset.category || "";
+            const visible = selectedFilter === "todos" || categories.split(" ").includes(selectedFilter);
+            item.classList.toggle("is-hidden", !visible);
+          });
+        });
+      });
+      lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) closeLightbox();
+      });
+
+      const serviceSelect = document.getElementById("booking-service");
+      document.querySelectorAll(".service-cta").forEach((link) => {
+        link.addEventListener("click", () => {
+          serviceSelect.value = link.dataset.service;
+        });
+      });
+
+      const dateField = document.getElementById("booking-date");
+      const now = new Date();
+      const localToday = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      dateField.min = localToday;
+
+      document.getElementById("current-year").textContent = new Date().getFullYear();
+      const form = document.getElementById("booking-form");
+      const feedback = document.getElementById("form-feedback");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const date = data.get("data") ? new Date(data.get("data") + "T12:00:00").toLocaleDateString("pt-BR") : "A combinar";
+        const message = [
+          "Olá! Vim pelo site da Maycon Barber e gostaria de pedir um horário.",
+          "",
+          "Nome: " + data.get("nome"),
+          "Serviço: " + data.get("servico"),
+          "Data de preferência: " + date,
+          "Período: " + (data.get("periodo") || "Sem preferência"),
+          data.get("detalhes") ? "Detalhes: " + data.get("detalhes") : ""
+        ].filter(Boolean).join("\n");
+        const whatsappNumber = ""; // Opcional: configure com código do país e DDD, somente números.
+        const whatsappUrl = whatsappNumber
+          ? "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message)
+          : "https://api.whatsapp.com/send?text=" + encodeURIComponent(message);
+        const opened = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        if (!opened) {
+          feedback.textContent = "O navegador bloqueou a nova aba. Permita pop-ups para continuar pelo WhatsApp.";
+          feedback.classList.add("show");
+          return;
+        }
+        feedback.textContent = "Mensagem pronta. Envie pelo WhatsApp e aguarde a confirmação do horário.";
+        feedback.classList.add("show");
+      });
+    })();
+  </script>
+</body>
+</html>
